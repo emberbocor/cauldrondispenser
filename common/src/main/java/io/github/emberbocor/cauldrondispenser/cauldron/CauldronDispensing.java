@@ -5,7 +5,6 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -30,9 +29,8 @@ public final class CauldronDispensing {
      * Returns the item the interaction hands back, or null when the dispenser's own behavior should run.
      */
     @Nullable
-    public static ItemStack interact(BlockSource source, ItemStack stack, DefaultDispenseItemBehavior behavior) {
-        // Only the registered behavior itself: nested fallback dispenses of other instances stay untouched.
-        if (!source.state().is(Blocks.DISPENSER) || behavior != DispenserBlock.DISPENSER_REGISTRY.get(stack.getItem())) {
+    public static ItemStack interact(BlockSource source, ItemStack stack) {
+        if (!source.state().is(Blocks.DISPENSER)) {
             return null;
         }
         ServerLevel level = source.level();
@@ -51,7 +49,7 @@ public final class CauldronDispensing {
         } else if (stack.is(Items.POWDER_SNOW_BUCKET)) {
             if ((state.is(Blocks.CAULDRON) || state.is(Blocks.POWDER_SNOW_CAULDRON) && !isFull(state)) && !isUnderWater(level, pos)) {
                 return empty(level, pos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
-                        SoundEvents.BUCKET_EMPTY_POWDER_SNOW, new ItemStack(Items.BUCKET));
+                        SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value(), new ItemStack(Items.BUCKET));
             }
         } else if (stack.is(Items.BUCKET)) {
             if (state.is(Blocks.WATER_CAULDRON) && isFull(state)) {
@@ -88,6 +86,7 @@ public final class CauldronDispensing {
     }
 
     // As the player interaction: no lava or powder snow is poured into a cauldron with water above it.
+    @SuppressWarnings("deprecation")
     private static boolean isUnderWater(ServerLevel level, BlockPos pos) {
         return level.getFluidState(pos.above()).is(FluidTags.WATER);
     }

@@ -4,7 +4,7 @@
   "package": "io.github.emberbocor.cauldrondispenser.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "DefaultDispenseItemBehaviorMixin"
+    "DispenserBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
